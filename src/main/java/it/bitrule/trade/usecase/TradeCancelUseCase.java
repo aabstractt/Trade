@@ -114,7 +114,9 @@ public final class TradeCancelUseCase extends TradeUseCase {
         for (final int slot : ShowMainMenuUseCase.VIEWER_SLOT) {
             ItemStack itemStack = inventory.getItem(slot);
             if (itemStack == null || itemStack.isEmpty()) continue;
+
             if (ItemNbt.getString(itemStack, TradeClickEventUseCase.NBT_KEY) != null) continue;
+            if (ItemNbt.getString(itemStack, ShowCurrenciesMenuUseCase.CURRENCY_KEY) != null) continue;
 
             player.getInventory()
                     .addItem(itemStack)

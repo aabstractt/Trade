@@ -35,6 +35,9 @@ public final class InventoryCloseListener implements Listener {
 
         if (OPENING_NEW.remove(player.getUniqueId()) && ev.getReason().equals(InventoryCloseEvent.Reason.OPEN_NEW)) return;
 
+        System.out.println("Reason: " + ev.getReason());
+        if (ShowMainMenuUseCase.WRITING.remove(player.getUniqueId())) return;
+
         if (!MiniMessage.miniMessage().serialize(((BaseGui) holder).title()).contains("Select Offer Type")) {
             TradeManager.getInstance().cancel(player, ev.getInventory());
             return;

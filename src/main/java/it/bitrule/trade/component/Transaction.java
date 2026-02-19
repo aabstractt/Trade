@@ -1,14 +1,14 @@
 package it.bitrule.trade.component;
 
+import dev.triumphteam.gui.guis.Gui;
+import it.bitrule.trade.usecase.ShowMainMenuUseCase;
 import lombok.Data;
 import lombok.NonNull;
 import org.bson.Document;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.LinkedList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 @Data
 public final class Transaction {
@@ -18,6 +18,19 @@ public final class Transaction {
      * This helps to distinguish between different trade transactions.
      */
     private final @NonNull UUID id;
+
+    /**
+     * The currencies that the sender has offered to
+     * the receptor. The key is the name of the currency
+     * and the value is the amount of the currency.
+     */
+    private final @NonNull Map<String, Integer> senderCurrencies = new LinkedHashMap<>();
+    /**
+     * The currencies that the receptor has offered to
+     * the sender. The key is the name of the currency
+     * and the value is the amount of the currency.
+     */
+    private final @NonNull Map<String, Integer> receptorCurrencies = new LinkedHashMap<>();
     /**
      * The mojang id of the player who sent the trade request.
      */
@@ -100,5 +113,17 @@ public final class Transaction {
         } else {
             this.receptorClicked = value;
         }
+    }
+
+    public @NonNull Map<String, Integer> getCurrencies(final @NonNull UUID playerId) {
+        if (playerId.equals(this.sender)) {
+            return this.senderCurrencies;
+        } else {
+            return this.receptorCurrencies;
+        }
+    }
+
+    public @Nullable Gui getGui(final @NonNull UUID playerId) {
+        return ShowMainMenuUseCase.GUIS.get(playerId.equals(this.sender) ? this.receptor : this.sender);
     }
 }

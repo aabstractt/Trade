@@ -18,6 +18,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.logging.Logger;
 
 public final class TradeClickEventUseCase extends SynchronizeUseCase {
@@ -82,7 +83,7 @@ public final class TradeClickEventUseCase extends SynchronizeUseCase {
 
             clickEvent.setCancelled(true);
         } else {
-            clickEvent.setCancelled(this.handleDefaultClick(player, clickEvent));
+            clickEvent.setCancelled(this.handleDefaultClick(player, transaction, clickEvent));
         }
 
         // This will help to compare the difference of contents before and after the click
@@ -133,15 +134,14 @@ public final class TradeClickEventUseCase extends SynchronizeUseCase {
         return itemStack; // Return the remaining items that could not be added
     }
 
-    private boolean handleDefaultClick(final @NonNull Player sender, final @NonNull InventoryClickEvent clickEvent) {
+    private boolean handleDefaultClick(
+            final @NonNull Player sender,
+            final @NonNull Transaction transaction,
+            final @NonNull InventoryClickEvent clickEvent
+    ) {
         final Inventory clickedInventory = clickEvent.getClickedInventory();
         if (clickedInventory == null) {
             throw new IllegalStateException("Trying to handle a click outside of an inventory.");
-        }
-
-        if (clickEvent.getClick().equals(ClickType.RIGHT)) {
-            this.showCurrenciesMenuUseCase.execute(sender);
-            return true;
         }
 
         final ItemStack currentItemStack = clickEvent.getCurrentItem();
@@ -151,6 +151,29 @@ public final class TradeClickEventUseCase extends SynchronizeUseCase {
 
         if (!(clickedInventory.getHolder() instanceof BaseGui gui)) {
             throw new IllegalStateException("The inventory holder is not an instance of BaseGui.");
+        }
+
+        if (clickEvent.getClick().equals(ClickType.RIGHT)) {
+            if (ItemNbt.getString(currentItemStack, NBT_KEY) == null) return true;
+
+            this.showCurrenciesMenuUseCase.execute(sender, clickEvent.getSlot(), transaction);
+            return true;
+        }
+
+        if (clickEvent.getClick().name().endsWith("DROP")) {
+            final String currencyKey = ItemNbt.getString(currentItemStack, ShowCurrenciesMenuUseCase.CURRENCY_KEY);
+            if (currencyKey == null) return true;
+
+            final Map<String, Integer> currencies = transaction.getCurrencies(sender.getUniqueId());
+
+            if (currencies.remove(currencyKey) == null) return true;
+
+            Bukkit.getScheduler().runTask(
+                    this.owner,
+                    () -> gui.updateItem(clickEvent.getSlot(), ShowMainMenuUseCase.noOfferItemStack(clickEvent.getSlot()))
+            );
+
+            return true;
         }
 
         final ItemStack cursorItemStack = clickEvent.getCursor();

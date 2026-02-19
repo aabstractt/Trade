@@ -11,16 +11,15 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public final class ShowMainMenuUseCase {
 
     public final static @NonNull Map<UUID, Gui> GUIS = new HashMap<>();
+    public final static @NonNull Set<UUID> WRITING = new HashSet<>();
 
     private static final int[] RED_GLASS_SLOT = new int[]{13, 22, 31, 40, 49};
     private static final int[] BLACK_GLASS_SLOT = new int[]{1,2,6,7};
@@ -95,16 +94,11 @@ public final class ShowMainMenuUseCase {
         );
 
         for (final int selfSlot : VIEWER_SLOT) {
-            gui.setItem(selfSlot, noOfferItemStack(selfSlot));
+            gui.setItem(selfSlot, new GuiItem(noOfferItemStack(selfSlot)));
 
             gui.setItem(
                     SynchronizeUseCase.slotToViewer(selfSlot),
-                    ItemBuilder.from(Material.GRAY_DYE)
-                            .name(Component.text("No Offer", NamedTextColor.DARK_GRAY)
-                                    .decoration(TextDecoration.ITALIC, false)
-                                    .decoration(TextDecoration.BOLD, true)
-                            )
-                            .asGuiItem()
+                    new GuiItem(oppositeNoOfferItemStack())
             );
         }
 
@@ -115,7 +109,7 @@ public final class ShowMainMenuUseCase {
         GUIS.put(sender.getUniqueId(), gui);
     }
 
-    public static @NonNull GuiItem noOfferItemStack(final int slot) {
+    public static @NonNull ItemStack noOfferItemStack(final int slot) {
         return ItemBuilder.from(Material.GRAY_DYE)
                 .name(Component.text("No Offer", NamedTextColor.DARK_GRAY)
                         .decoration(TextDecoration.ITALIC, false)
@@ -128,6 +122,15 @@ public final class ShowMainMenuUseCase {
                                 .decoration(TextDecoration.ITALIC, false)
                 )
                 .setNbt(TradeClickEventUseCase.NBT_KEY, String.valueOf(slot))
-                .asGuiItem();
+                .build();
+    }
+
+    public static @NonNull ItemStack oppositeNoOfferItemStack() {
+        return ItemBuilder.from(Material.GRAY_DYE)
+                .name(Component.text("No Offer", NamedTextColor.DARK_GRAY)
+                        .decoration(TextDecoration.ITALIC, false)
+                        .decoration(TextDecoration.BOLD, true)
+                )
+                .build();
     }
 }
