@@ -20,25 +20,19 @@ public final class TradeDenyUseCase extends TradeUseCase {
     }
 
     public void submit(@NonNull Player sender, @NonNull String recipientName) {
+        final Player recipient;
+
         if (recipientName.isEmpty()) {
             sender.sendMessage(MessageAssets.TRADE_COMMAND_USAGE.build());
-            return;
-        }
-
-        Player recipient = Bukkit.getPlayer(recipientName);
-        if (recipient == null || !recipient.isOnline()) {
+        } else if ((recipient = Bukkit.getPlayer(recipientName)) == null || !recipient.isOnline()) {
             sender.sendMessage(MessageAssets.PLAYER_NOT_ONLINE.build(recipientName));
-            return;
-        }
-
-        if (!this.requestsRegistry.has(recipient.getUniqueId(), sender.getUniqueId())) {
+        } else if (!this.requestsRegistry.has(recipient.getUniqueId(), sender.getUniqueId())) {
             sender.sendMessage(MessageAssets.NO_REQUEST_FOUND.build(recipient.getName()));
-            return;
+        } else {
+            this.requestsRegistry.unregister(recipient.getUniqueId(), sender.getUniqueId());
+
+            recipient.sendMessage(MessageAssets.REQUEST_WAS_DENIED.build(sender.getName()));
+            sender.sendMessage(MessageAssets.REQUEST_DENIED.build(recipient.getName()));
         }
-
-        this.requestsRegistry.unregister(recipient.getUniqueId(), sender.getUniqueId());
-
-        recipient.sendMessage(MessageAssets.REQUEST_WAS_DENIED.build(sender.getName()));
-        sender.sendMessage(MessageAssets.REQUEST_DENIED.build(recipient.getName()));
     }
 }

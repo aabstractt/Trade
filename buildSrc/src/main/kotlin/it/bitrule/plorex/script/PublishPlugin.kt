@@ -20,14 +20,6 @@ class PublishPlugin : Plugin<Project> {
         apply<MavenPublishPlugin>()
 
         extensions.configure<PublishingExtension> {
-            repositories {
-                maven {
-                    name = "plorexRepository"
-                    url = uri("https://maven.pkg.github.com/Plorex-Services/mvn-repo/")
-                    credentials(PasswordCredentials::class)
-                }
-            }
-
             publications {
                 create<MavenPublication>("maven") {
                     groupId = project.group.toString()

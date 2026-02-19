@@ -57,12 +57,12 @@ public final class CountdownTask extends BukkitRunnable {
             player.sendMessage(
                     MessageAssets.TRANSACTION_ENDING_COUNTDOWN.build(
                             recipientName,
-                            remaining > 1 ? remaining + " segundos" : "1 segundo"
+                            remaining > 1 ? remaining + " seconds" : "1 second"
                     )
             );
 
             ((BaseGui) inv.getHolder()).updateItem(
-                    12,
+                    3,
                     TradeReadyUseCase.getSelfReadyItemStack(player, recipientName, remaining)
             );
 

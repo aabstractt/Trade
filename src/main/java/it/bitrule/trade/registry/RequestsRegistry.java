@@ -1,7 +1,6 @@
 package it.bitrule.trade.registry;
 
 import lombok.NonNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,7 +29,7 @@ public final class RequestsRegistry {
      * @param recipient the unique ID of the player receiving the request
      * @return true if the request exists, false otherwise
      */
-    public boolean has(@NonNull UUID sender, @NonNull UUID recipient) {
+    public boolean has(final @NonNull UUID sender, final @NonNull UUID recipient) {
         return Optional.ofNullable(this.receptors.get(recipient))
                 .map(senders -> senders.contains(sender))
                 .orElse(false);
@@ -41,7 +40,7 @@ public final class RequestsRegistry {
      * @param sender the unique ID of the player sending the request
      * @param recipient the unique ID of the player receiving the request
      */
-    public void register(@NonNull UUID sender, @NonNull UUID recipient) {
+    public void register(final @NonNull UUID sender, final @NonNull UUID recipient) {
         this.receptors.computeIfAbsent(recipient, k -> ConcurrentHashMap.newKeySet()).add(sender);
         this.sent.computeIfAbsent(sender, k -> ConcurrentHashMap.newKeySet()).add(recipient);
     }
@@ -51,13 +50,13 @@ public final class RequestsRegistry {
      * @param sender the unique ID of the player who sent the request
      * @param recipient the unique ID of the player who received the request
      */
-    public void unregister(@NonNull UUID sender, @NonNull UUID recipient) {
-        Set<UUID> senders = this.receptors.get(recipient);
+    public void unregister(final @NonNull UUID sender, final @NonNull UUID recipient) {
+        final Set<UUID> senders = this.receptors.get(recipient);
         if (senders == null) {
             throw new IllegalArgumentException("No requests found for recipient: " + recipient);
         }
 
-        Set<UUID> recipients = this.sent.get(sender);
+        final Set<UUID> recipients = this.sent.get(sender);
         if (recipients == null) {
             throw new IllegalArgumentException("No requests found for sender: " + sender);
         }
@@ -75,37 +74,34 @@ public final class RequestsRegistry {
     /**
      * Unregisters all requests sent by a specific player.
      * @param playerId the unique ID of the player whose requests are to be unregistered
-     * @return a list of UUIDs of recipients who had received requests from the player, or null if no requests were found
      */
-    public @Nullable List<UUID> clearSent(@NonNull UUID playerId) {
-        Set<UUID> recipients = this.sent.remove(playerId);
-        if (recipients == null) return null;
+    public void clearSent(final @NonNull UUID playerId) {
+        final Set<UUID> recipients = this.sent.remove(playerId);
+        if (recipients == null) return;
 
-        for (UUID recipient : recipients) {
-            Set<UUID> senders = this.receptors.get(recipient);
+        for (final UUID recipient : recipients) {
+            final Set<UUID> senders = this.receptors.get(recipient);
             if (senders == null) continue;
 
             senders.remove(playerId);
 
             if (!senders.isEmpty()) continue;
+
             // If there are no more senders for this recipient, remove the recipient entry
             this.receptors.remove(recipient);
         }
-
-        return new ArrayList<>(recipients);
     }
 
     /**
      * Unregisters all requests received by a specific player.
      * @param recipientId the unique ID of the player whose requests are to be cleared
-     * @return a list of UUIDs of senders who had sent requests to the recipient, or null if no requests were found
      */
-    public @Nullable List<UUID> clearReceptors(@NonNull UUID recipientId) {
-        Set<UUID> senders = this.receptors.remove(recipientId);
-        if (senders == null) return null;
+    public void clearReceptors(final @NonNull UUID recipientId) {
+        final Set<UUID> senders = this.receptors.remove(recipientId);
+        if (senders == null) return;
 
-        for (UUID sender : senders) {
-            Set<UUID> recipients = this.sent.get(sender);
+        for (final UUID sender : senders) {
+            final Set<UUID> recipients = this.sent.get(sender);
             if (recipients == null) continue;
 
             recipients.remove(recipientId);
@@ -114,7 +110,5 @@ public final class RequestsRegistry {
             // If there are no more recipients for this sender, remove the sender entry
             this.sent.remove(sender);
         }
-
-        return new ArrayList<>(senders);
     }
 }

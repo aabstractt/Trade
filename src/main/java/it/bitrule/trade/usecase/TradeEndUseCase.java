@@ -45,12 +45,12 @@ public final class TradeEndUseCase extends TradeUseCase {
             throw new IllegalStateException("Transaction with ID " + transactionId + " has already ended.");
         }
 
-        Player firstParticipant = participants[0];
+        final Player firstParticipant = participants[0];
         if (!firstParticipant.isConnected()) {
             throw new IllegalStateException("Participant " + firstParticipant.getName() + " is not connected.");
         }
 
-        Player secondParticipant = participants[1];
+        final Player secondParticipant = participants[1];
         if (!secondParticipant.isConnected()) {
             throw new IllegalStateException("Participant " + secondParticipant.getName() + " is not connected.");
         }
@@ -62,8 +62,8 @@ public final class TradeEndUseCase extends TradeUseCase {
                 firstParticipant.getName()
         ));
 
-        Inventory firstInventory = TradeReadyUseCase.INVENTORY_WRAPPER.apply(firstParticipant);
-        Inventory secondInventory = TradeReadyUseCase.INVENTORY_WRAPPER.apply(secondParticipant);
+        final Inventory firstInventory = TradeReadyUseCase.INVENTORY_WRAPPER.apply(firstParticipant);
+        final Inventory secondInventory = TradeReadyUseCase.INVENTORY_WRAPPER.apply(secondParticipant);
 
         TradeCancelUseCase.giveBackItems(firstParticipant, secondInventory);
         TradeCancelUseCase.giveBackItems(secondParticipant, firstInventory);

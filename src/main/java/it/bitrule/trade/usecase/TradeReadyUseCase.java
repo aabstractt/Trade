@@ -87,10 +87,10 @@ public final class TradeReadyUseCase extends TradeUseCase {
 
         Optional.of(INVENTORY_WRAPPER.apply(player))
                 .map(inv -> (BaseGui) inv.getHolder())
-                .ifPresent(gui -> gui.updateItem(12, getSelfReadyItemStack(player, recipient.getName(), executorReadyState ? 5 : 7)));
+                .ifPresent(gui -> gui.updateItem(3, getSelfReadyItemStack(player, recipient.getName(), executorReadyState ? 5 : 7)));
 
         INVENTORY_WRAPPER.apply(recipient).setItem(
-                14,
+                5,
                 getOtherReadyItemStack(player.getName(), executorReadyState)
         );
 
@@ -117,13 +117,13 @@ public final class TradeReadyUseCase extends TradeUseCase {
             lore = MessageAssets.replace(
                     MessageAssets.MENU_STATE_OPTION_LORE_SELF_DONE.buildMany(),
                     remaining > 0
-                            ? MessageAssets.MENU_STATE_OPTION_LORE_SELF_DONE_COUNTDOWN.buildMany(remaining + (remaining == 1 ? " segundo" : " segundos"))
+                            ? MessageAssets.MENU_STATE_OPTION_LORE_SELF_DONE_COUNTDOWN.buildMany(remaining + (remaining == 1 ? " second" : " seconds"))
                             : MessageAssets.MENU_STATE_OPTION_LORE_SELF_DONE_WAITING.buildMany(targetPlayerName)
             );
         }
 
         return new GuiItem(
-                ItemBuilder.from(remaining == 7 ? Material.RED_CONCRETE : Material.GREEN_CONCRETE)
+                ItemBuilder.from(remaining == 7 ? Material.RED_STAINED_GLASS_PANE : Material.GREEN_STAINED_GLASS_PANE)
                         .name(MessageAssets.internal("menu.state_option.display_name." + (remaining < 6 ? "self_done" : "self_not_done")))
                         .lore(lore)
                         .build(),
@@ -142,8 +142,7 @@ public final class TradeReadyUseCase extends TradeUseCase {
                 ? MessageAssets.MENU_STATE_OPTION_LORE_OTHER_DONE
                 : MessageAssets.MENU_STATE_OPTION_LORE_OTHER_NOT_DONE;
 
-
-        return ItemBuilder.from(isDone ? Material.GREEN_CONCRETE : Material.RED_CONCRETE)
+        return ItemBuilder.from(isDone ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
                 .name(otherDoneDisplayName.build(targetPlayerName).decoration(TextDecoration.ITALIC, false))
                 .lore(otherDoneLore.buildMany(targetPlayerName).stream()
                         .map(line -> line.decoration(TextDecoration.ITALIC, false))

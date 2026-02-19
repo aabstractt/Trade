@@ -136,7 +136,7 @@ public final class TradeManager {
      * @param sender the player who is sending the trade request
      * @param recipientName the name of the player who will receive the trade request
      */
-    public void request(@NonNull Player sender, @NonNull String recipientName) {
+    public void request(final @NonNull Player sender, final @NonNull String recipientName) {
         try {
             if (this.requestUseCase == null) {
                 throw new IllegalStateException("TradeRequestUseCase is not initialized.");
@@ -154,7 +154,7 @@ public final class TradeManager {
      * @param player the player who is accepting the trade request
      * @param recipientName the name of the player who sent the trade request
      */
-    public void accept(@NonNull Player player, @NonNull String recipientName) {
+    public void accept(final @NonNull Player player, final @NonNull String recipientName) {
         try {
             if (this.acceptUseCase == null) {
                 throw new IllegalStateException("TradeAcceptUseCase is not initialized.");
@@ -167,7 +167,7 @@ public final class TradeManager {
         }
     }
 
-    public void deny(@NonNull Player sender, @NonNull String recipientName) {
+    public void deny(final @NonNull Player sender, final @NonNull String recipientName) {
         try {
             if (this.denyUseCase == null) {
                 throw new IllegalStateException("TradeDenyUseCase is not initialized.");
@@ -184,7 +184,7 @@ public final class TradeManager {
      * Marks the player as ready to complete the trade.
      * @param player the player who is ready to complete the trade
      */
-    public void ready(@NonNull Player player) {
+    public void ready(final @NonNull Player player) {
         try {
             if (this.readyUseCase == null) {
                 throw new IllegalStateException("TradeReadyUseCase is not initialized.");
@@ -202,7 +202,7 @@ public final class TradeManager {
      * @param participants the players who are participating in the trade
      * @param transactionId the unique identifier of the trade transaction
      */
-    public void end(@NonNull Player[] participants, @NonNull UUID transactionId) {
+    public void end(final @NonNull Player[] participants, final @NonNull UUID transactionId) {
         try {
             if (this.endUseCase == null) {
                 throw new IllegalStateException("TradeReadyUseCase is not initialized.");
@@ -225,7 +225,7 @@ public final class TradeManager {
      * @param player the player who wants to cancel the trade
      * @param closingInventory the inventory that is being closed
      */
-    public void cancel(@NonNull Player player, @NonNull Inventory closingInventory) {
+    public void cancel(final @NonNull Player player, final @NonNull Inventory closingInventory) {
         try {
             if (this.cancelUseCase == null) {
                 throw new IllegalStateException("TradeCancelUseCase is not initialized.");
@@ -242,7 +242,7 @@ public final class TradeManager {
      * Handles the drag event in the trade GUI.
      * @param dragEvent the drag event that occurred in the trade GUI
      */
-    public void dragEvent(@NonNull InventoryDragEvent dragEvent) {
+    public void dragEvent(final @NonNull InventoryDragEvent dragEvent) {
         Player player = Optional.of(dragEvent.getWhoClicked())
                 .filter(Player.class::isInstance)
                 .map(Player.class::cast)

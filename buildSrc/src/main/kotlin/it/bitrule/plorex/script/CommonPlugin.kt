@@ -26,18 +26,14 @@ class CommonPlugin : Plugin<Project> {
 
             configure<JavaPluginExtension> {
                 toolchain {
-                    languageVersion.set(JavaLanguageVersion.of(17))
+                    languageVersion.set(JavaLanguageVersion.of(21))
                 }
             }
         }
 
         project.repositories {
             mavenCentral()
-            maven {
-                name = "plorexRepository"
-                url = uri("https://maven.pkg.github.com/Plorex-Services/mvn-repo/")
-                credentials(PasswordCredentials::class)
-            }
+            mavenLocal()
         }
     }
 }

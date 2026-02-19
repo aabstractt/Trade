@@ -35,7 +35,7 @@ public final class TradeAcceptUseCase extends TradeUseCase {
      * @param sender the player who is accepting the trade request
      * @param receptorName the name of the player who sent the trade request
      */
-    public void submit(@NonNull Player sender, @NonNull String receptorName) {
+    public void submit(final @NonNull Player sender, final @NonNull String receptorName) {
         if (receptorName.isEmpty()) {
             sender.sendMessage(MessageAssets.TRADE_COMMAND_USAGE.build());
             return;
@@ -48,7 +48,7 @@ public final class TradeAcceptUseCase extends TradeUseCase {
         }
 
         // Check if the receptor is online.
-        Player receptor = Bukkit.getPlayerExact(receptorName);
+        final Player receptor = Bukkit.getPlayerExact(receptorName);
         if (receptor == null || !receptor.isConnected()) {
             sender.sendMessage(MessageAssets.PLAYER_NOT_ONLINE.build(receptorName));
             return;
@@ -84,7 +84,7 @@ public final class TradeAcceptUseCase extends TradeUseCase {
         receptor.sendMessage(MessageAssets.REQUEST_WAS_ACCEPTED.build(sender.getName()));
         sender.sendMessage(MessageAssets.REQUEST_ACCEPTED.build(receptor.getName()));
 
-        Consumer<Player> playSound = player -> player.playSound(
+        final Consumer<Player> playSound = player -> player.playSound(
                 player.getLocation().clone(),
                 Sound.ENTITY_PLAYER_LEVELUP,
                 0.6f,
@@ -95,7 +95,7 @@ public final class TradeAcceptUseCase extends TradeUseCase {
         playSound.accept(receptor);
         playSound.accept(sender);
 
-        Trade.showGui(sender, transaction, receptor.getName());
-        Trade.showGui(receptor, transaction, sender.getName());
+        Trade.showGui(sender, transaction, receptor);
+        Trade.showGui(receptor, transaction, sender);
     }
 }

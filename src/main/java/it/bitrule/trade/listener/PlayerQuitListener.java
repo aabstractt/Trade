@@ -18,7 +18,7 @@ public final class PlayerQuitListener implements Listener {
 
     @EventHandler
     public void onPlayerQuitEvent(@NonNull final PlayerQuitEvent ev) {
-        Player player = ev.getPlayer();
+        final Player player = ev.getPlayer();
         this.requestsRegistry.clearReceptors(player.getUniqueId());
         this.requestsRegistry.clearSent(player.getUniqueId());
     }

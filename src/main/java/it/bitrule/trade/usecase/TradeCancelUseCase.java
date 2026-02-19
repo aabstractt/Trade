@@ -19,9 +19,9 @@ import java.util.logging.Logger;
 public final class TradeCancelUseCase extends TradeUseCase {
 
     public TradeCancelUseCase(
-            @NonNull TransactionRegistry transactionRegistry,
-            @NonNull RequestsRegistry requestsRegistry,
-            @NonNull Logger logger
+            final @NonNull TransactionRegistry transactionRegistry,
+            final @NonNull RequestsRegistry requestsRegistry,
+            final @NonNull Logger logger
     ) {
         super(transactionRegistry, requestsRegistry, logger);
     }
@@ -38,9 +38,9 @@ public final class TradeCancelUseCase extends TradeUseCase {
      * @param player the player who is cancelling the trade
      * @param closingInventory the inventory that is being closed, usually the player's inventory
      */
-    public void submit(@NonNull Player player, @NonNull Inventory closingInventory) {
+    public void submit(final @NonNull Player player, final @NonNull Inventory closingInventory) {
         // If the player is not trading, there's nothing to cancel.
-        Transaction transaction = this.transactionRegistry.findByPlayer(player.getUniqueId());
+        final Transaction transaction = this.transactionRegistry.findByPlayer(player.getUniqueId());
         if (transaction == null) return;
 
         // If the transaction is already ended, there's nothing to do.
@@ -64,18 +64,18 @@ public final class TradeCancelUseCase extends TradeUseCase {
 
         // Search the id of the other player involved in the trade.
         // If the player is the sender, the recipient is the receptor, and vice versa.
-        UUID recipientId;
+        final UUID recipientId;
         if (player.getUniqueId().equals(transaction.getSender())) {
             recipientId = transaction.getReceptor();
         } else {
             recipientId = transaction.getSender();
         }
 
-        BukkitRunnable bukkitRunnable = transaction.getBukkitRunnable();
-        boolean cancelledRunnable = bukkitRunnable != null && !bukkitRunnable.isCancelled();
+        final BukkitRunnable bukkitRunnable = transaction.getBukkitRunnable();
+        final boolean cancelledRunnable = bukkitRunnable != null && !bukkitRunnable.isCancelled();
         if (cancelledRunnable) bukkitRunnable.cancel();
 
-        Player recipient = Bukkit.getPlayer(recipientId);
+        final Player recipient = Bukkit.getPlayer(recipientId);
         if (recipient == null || !recipient.isConnected()) return;
 
         if (cancelledRunnable)
@@ -95,7 +95,7 @@ public final class TradeCancelUseCase extends TradeUseCase {
 
         // If the recipient is viewing a trade GUI, we need to close it.
         // but first we need to give back the items to the recipient.
-        Inventory recipientInventory = recipient.getOpenInventory().getTopInventory();
+        final Inventory recipientInventory = recipient.getOpenInventory().getTopInventory();
         if (!(recipientInventory.getHolder() instanceof BaseGui)) return;
 
         giveBackItems(recipient, recipientInventory);
@@ -107,8 +107,8 @@ public final class TradeCancelUseCase extends TradeUseCase {
         }
     }
 
-    public static void giveBackItems(@NonNull Player player, @NonNull Inventory inventory) {
-        for (int slot : Trade.VIEWER_SLOT) {
+    public static void giveBackItems(final @NonNull Player player, final @NonNull Inventory inventory) {
+        for (final int slot : Trade.VIEWER_SLOT) {
             ItemStack itemStack = inventory.getItem(slot);
             if (itemStack == null || itemStack.isEmpty()) continue;
 

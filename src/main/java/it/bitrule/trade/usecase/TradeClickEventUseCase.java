@@ -89,7 +89,7 @@ public final class TradeClickEventUseCase extends SynchronizeUseCase {
         if (itemStack == null || itemStack.isEmpty()) return null;
 
         for (int viewerSlot : Trade.VIEWER_SLOT) {
-            ItemStack itemStackAt = destinationInventory.getItem(viewerSlot);
+            final ItemStack itemStackAt = destinationInventory.getItem(viewerSlot);
             if (itemStackAt == null || itemStackAt.isEmpty()) {
                 destinationInventory.setItem(viewerSlot, itemStack);
                 return null; // Item has been added to an empty slot

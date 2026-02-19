@@ -30,18 +30,12 @@ public final class TradeCommand extends Command {
     public boolean execute(@NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String[] args) {
         if (!(sender instanceof Player)) {
             sender.sendMessage(Component.text("This command can only be used by players.", NamedTextColor.RED));
-            return true;
-        }
-
-        if (args.length == 0) {
+        } else if (args.length == 0) {
             sender.sendMessage(Component.join(
                     JoinConfiguration.newlines(),
                     MessageAssets.TRADE_COMMAND_USAGE.buildMany()
             ));
-            return true;
-        }
-
-        if (args[0].equals("deny")) {
+        } else if (args[0].equals("deny")) {
             TradeManager.getInstance().deny((Player) sender, args.length > 1 ? args[1] : "");
         } else if (args[0].equals("accept")) {
             TradeManager.getInstance().accept((Player) sender, args.length > 1 ? args[1] : "");
@@ -49,6 +43,6 @@ public final class TradeCommand extends Command {
             TradeManager.getInstance().request((Player) sender, args[0]);
         }
 
-        return false;
+        return true;
     }
 }

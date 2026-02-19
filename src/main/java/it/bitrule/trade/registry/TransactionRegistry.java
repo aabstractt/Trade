@@ -27,7 +27,7 @@ public final class TransactionRegistry {
      * @param playerId the unique ID of the player
      * @return the transaction that was registered
      */
-    public @Nullable Transaction findByPlayer(@NonNull UUID playerId) {
+    public @Nullable Transaction findByPlayer(final @NonNull UUID playerId) {
         return Optional.ofNullable(this.transactionIdByPlayer.get(playerId))
                 .map(this::findById)
                 .orElse(null);
@@ -39,7 +39,7 @@ public final class TransactionRegistry {
      * @param transactionId the unique ID of the transaction
      * @return the transaction if found, or null if not found
      */
-    public @Nullable Transaction findById(@NonNull UUID transactionId) {
+    public @Nullable Transaction findById(final @NonNull UUID transactionId) {
         return this.transactions.get(transactionId);
     }
 
@@ -48,7 +48,7 @@ public final class TransactionRegistry {
      *
      * @param transaction the transaction to registers
      */
-    public void register(@NonNull Transaction transaction) {
+    public void register(final @NonNull Transaction transaction) {
         this.transactions.put(transaction.getId(), transaction);
 
         // Register the transaction ID for both the sender and the receptor
@@ -61,8 +61,8 @@ public final class TransactionRegistry {
      *
      * @param transactionId the unique ID of the transaction to unregister
      */
-    public void unregister(@NonNull UUID transactionId) {
-        Transaction transaction = this.transactions.remove(transactionId);
+    public void unregister(final @NonNull UUID transactionId) {
+        final Transaction transaction = this.transactions.remove(transactionId);
         if (transaction == null) return;
 
         // Remove the transaction ID for both the sender and the receptor

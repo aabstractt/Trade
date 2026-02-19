@@ -2,8 +2,9 @@
 stray = "2024.0301.1"
 
 [plugins]
-shadow = "com.github.johnrengelman.shadow:7.1.2"
-spotless = "com.diffplug.spotless:7.0.3"
+shadow = "com.gradleup.shadow:9.2.2"
+spotless = "com.diffplug.spotless:6.23.0"
+paper-plugin-yaml = "xyz.jpenilla.resource-factory-bukkit-convention:1.3.0"
 bukkitPluginYAML = "net.minecrell.plugin-yml.bukkit:0.5.1"
 
 [libraries]
