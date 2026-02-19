@@ -2,6 +2,7 @@ package it.bitrule.trade.usecase;
 
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.BaseGui;
+import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
 import it.bitrule.trade.MessageAssets;
 import it.bitrule.trade.Trade;
@@ -89,10 +90,12 @@ public final class TradeReadyUseCase extends TradeUseCase {
                 .map(inv -> (BaseGui) inv.getHolder())
                 .ifPresent(gui -> gui.updateItem(3, getSelfReadyItemStack(player, recipient.getName(), executorReadyState ? 5 : 7)));
 
-        INVENTORY_WRAPPER.apply(recipient).setItem(
-                5,
-                getOtherReadyItemStack(player.getName(), executorReadyState)
-        );
+        final Gui recipientGui = ShowMainMenuUseCase.GUIS.get(recipient.getUniqueId());
+        if (recipientGui == null) {
+            throw new IllegalStateException("No recipient GUI found for player: " + recipient.getName());
+        }
+
+        recipientGui.updateItem(5, getOtherReadyItemStack(player.getName(), executorReadyState));
 
         BukkitRunnable countdownTask = transaction.getBukkitRunnable();
         if (countdownTask != null && !countdownTask.isCancelled()) {

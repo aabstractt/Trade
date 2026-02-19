@@ -24,16 +24,19 @@ public final class TradeClickEventUseCase extends SynchronizeUseCase {
 
     public final static @NonNull String NBT_KEY = "trade-slot";
 
+    private final @NonNull ShowCurrenciesMenuUseCase showCurrenciesMenuUseCase;
     private final @NonNull JavaPlugin owner;
 
     public TradeClickEventUseCase(
-            @NonNull TransactionRegistry transactionRegistry,
-            @NonNull RequestsRegistry requestsRegistry,
+            final @NonNull ShowCurrenciesMenuUseCase showCurrenciesMenuUseCase,
+            final @NonNull TransactionRegistry transactionRegistry,
+            final @NonNull RequestsRegistry requestsRegistry,
             final @NonNull JavaPlugin owner,
-            @NonNull Logger logger
+            final @NonNull Logger logger
     ) {
         super(transactionRegistry, requestsRegistry, logger);
 
+        this.showCurrenciesMenuUseCase = showCurrenciesMenuUseCase;
         this.owner = owner;
     }
 
@@ -137,7 +140,7 @@ public final class TradeClickEventUseCase extends SynchronizeUseCase {
         }
 
         if (clickEvent.getClick().equals(ClickType.RIGHT)) {
-            // TODO: Open the currencies menu
+            this.showCurrenciesMenuUseCase.execute(sender);
             return true;
         }
 

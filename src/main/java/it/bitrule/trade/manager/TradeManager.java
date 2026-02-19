@@ -133,7 +133,13 @@ public final class TradeManager {
         this.cancelUseCase = new TradeCancelUseCase(transactionRegistry, requestsRegistry, plugin.getLogger());
 
         this.dragEventUseCase = new TradeDragEventUseCase(transactionRegistry, requestsRegistry, plugin.getLogger());
-        this.clickEventUseCase = new TradeClickEventUseCase(transactionRegistry, requestsRegistry, plugin, plugin.getLogger());
+        this.clickEventUseCase = new TradeClickEventUseCase(
+                new ShowCurrenciesMenuUseCase(ShowCurrenciesMenuUseCase.TEST_CURRENCIES),
+                transactionRegistry,
+                requestsRegistry,
+                plugin,
+                plugin.getLogger()
+        );
     }
 
     /**
@@ -237,6 +243,7 @@ public final class TradeManager {
             }
 
             this.cancelUseCase.submit(player, closingInventory);
+            ShowMainMenuUseCase.GUIS.remove(player.getUniqueId());
         } catch (Exception ex) {
             // Handle the exception
             this.handleException(player, ex);

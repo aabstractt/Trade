@@ -2,7 +2,7 @@ package it.bitrule.trade.usecase;
 
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.components.util.ItemNbt;
-import dev.triumphteam.gui.guis.BaseGui;
+import dev.triumphteam.gui.guis.Gui;
 import it.bitrule.trade.component.ChangedItemStack;
 import it.bitrule.trade.component.Transaction;
 import it.bitrule.trade.registry.RequestsRegistry;
@@ -11,7 +11,6 @@ import lombok.NonNull;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -19,7 +18,6 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Logger;
@@ -58,12 +56,9 @@ abstract class SynchronizeUseCase extends TradeUseCase {
         }
 
         // If the recipient is not viewing a trade GUI, we cancel the click event
-        Inventory recipientInventory = Optional.ofNullable(Bukkit.getPlayer(recipientId))
-                .filter(Player::isConnected)
-                .map(Player::getOpenInventory)
-                .map(org.bukkit.inventory.InventoryView::getTopInventory)
-                .orElse(null);
-        if (recipientInventory == null || !(recipientInventory.getHolder() instanceof BaseGui)) {
+
+        final Gui recipientGui = ShowMainMenuUseCase.GUIS.get(recipientId);
+        if (recipientGui == null) {
             player.closeInventory();
             return;
         }
@@ -81,7 +76,7 @@ abstract class SynchronizeUseCase extends TradeUseCase {
                         .build();
             }
 
-            recipientInventory.setItem(slotToViewer(slot), itemStack);
+            recipientGui.updateItem(slotToViewer(slot), itemStack);
         }
 
         // This set will hold the items that were changed during the synchronization.

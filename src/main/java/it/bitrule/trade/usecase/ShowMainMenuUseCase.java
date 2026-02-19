@@ -14,8 +14,13 @@ import org.bukkit.entity.Player;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 public final class ShowMainMenuUseCase {
+
+    public final static @NonNull Map<UUID, Gui> GUIS = new HashMap<>();
 
     private static final int[] RED_GLASS_SLOT = new int[]{13, 22, 31, 40, 49};
     private static final int[] BLACK_GLASS_SLOT = new int[]{1,2,6,7};
@@ -107,6 +112,7 @@ public final class ShowMainMenuUseCase {
         gui.setDragAction(TradeManager.getInstance()::dragEvent);
 
         gui.open(sender);
+        GUIS.put(sender.getUniqueId(), gui);
     }
 
     public static @NonNull GuiItem noOfferItemStack(final int slot) {

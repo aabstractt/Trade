@@ -1,7 +1,7 @@
 package it.bitrule.trade.usecase;
 
 import dev.triumphteam.gui.components.util.ItemNbt;
-import dev.triumphteam.gui.guis.BaseGui;
+import dev.triumphteam.gui.guis.Gui;
 import it.bitrule.trade.MessageAssets;
 import it.bitrule.trade.component.Transaction;
 import it.bitrule.trade.registry.RequestsRegistry;
@@ -95,14 +95,17 @@ public final class TradeCancelUseCase extends TradeUseCase {
 
         // If the recipient is viewing a trade GUI, we need to close it.
         // but first we need to give back the items to the recipient.
-        final Inventory recipientInventory = recipient.getOpenInventory().getTopInventory();
-        if (!(recipientInventory.getHolder() instanceof BaseGui)) return;
 
+        final Gui recipientGui = ShowMainMenuUseCase.GUIS.remove(recipient.getUniqueId());
+        if (recipientGui == null) return;
+
+        final Inventory recipientInventory = recipientGui.getInventory();
         giveBackItems(recipient, recipientInventory);
 
         if (recipientInventory.close() == 0) {
             this.logger.warning("[Receptor - Trade] Unexpected behavior... Nobody was viewing the inventory of " + recipient.getName());
         } else {
+            recipient.closeInventory();
             this.logger.info("[Receptor - Trade] Closed inventory of " + recipient.getName() + " after cancelling the trade.");
         }
     }
