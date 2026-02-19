@@ -1,12 +1,12 @@
 package it.bitrule.trade.manager;
 
-import com.mongodb.client.MongoClients;
 import it.bitrule.trade.Trade;
 import it.bitrule.trade.command.TradeCommand;
 import it.bitrule.trade.listener.InventoryCloseListener;
 import it.bitrule.trade.listener.PlayerQuitListener;
 import it.bitrule.trade.registry.RequestsRegistry;
 import it.bitrule.trade.registry.TransactionRegistry;
+import it.bitrule.trade.repository.MysqlRepository;
 import it.bitrule.trade.usecase.*;
 import lombok.Getter;
 import lombok.NonNull;
@@ -15,6 +15,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.Configuration;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -90,20 +91,36 @@ public final class TradeManager {
     public void inject(@NonNull final JavaPlugin plugin) {
         Configuration configuration = plugin.getConfig();
 
-        String mongoUri = configuration.getString("mongo-uri");
-        if (mongoUri == null || mongoUri.isEmpty()) {
-            throw new IllegalArgumentException("Mongo URI is not configured in the plugin's config file.");
+        if (!configuration.isConfigurationSection("mysql")) {
+            throw new IllegalStateException("Mysql configuration section is missing in config.yml");
         }
 
-        String mongoDatabase = configuration.getString("mongo-database");
-        if (mongoDatabase == null || mongoDatabase.isEmpty()) {
-            throw new IllegalArgumentException("Mongo database is not configured in the plugin's config file.");
+        final ConfigurationSection section = configuration.getConfigurationSection("mysql");
+        if (section == null) {
+            throw new IllegalStateException("Mysql configuration section is null in config.yml");
         }
 
-        String mongoCollection = configuration.getString("mongo-collection");
-        if (mongoCollection == null || mongoCollection.isEmpty()) {
-            throw new IllegalArgumentException("Mongo collection is not configured in the plugin's config file.");
+        final String username = section.getString("username");
+        if (username == null || username.isBlank()) {
+            throw new IllegalStateException("MysqlRepository: Database username is not set in the configuration");
         }
+
+        final String password = section.getString("password");
+        if (password == null) {
+            throw new IllegalStateException("MysqlRepository: Database password is not set in the configuration");
+        }
+
+        final String dbName = section.getString("dbname");
+        if (dbName == null || dbName.isBlank()) {
+            throw new IllegalStateException("MysqlRepository: Database name is not set in the configuration");
+        }
+
+        String address = section.getString("address");
+        if (address == null || address.isBlank()) {
+            throw new IllegalStateException("MysqlRepository: Database address is not set in the configuration");
+        }
+
+        if (!address.contains(":")) address += ":3306";
 
         TransactionRegistry transactionRegistry = new TransactionRegistry();
         RequestsRegistry requestsRegistry = new RequestsRegistry();
@@ -123,11 +140,9 @@ public final class TradeManager {
 
         this.readyUseCase = new TradeReadyUseCase(transactionRegistry, requestsRegistry, plugin.getLogger());
         this.endUseCase = new TradeEndUseCase(
-                MongoClients.create(mongoUri)
-                        .getDatabase(mongoDatabase)
-                        .getCollection(mongoCollection),
                 transactionRegistry,
                 requestsRegistry,
+                new MysqlRepository(username, password, dbName, address),
                 plugin.getLogger()
         );
         this.cancelUseCase = new TradeCancelUseCase(transactionRegistry, requestsRegistry, plugin.getLogger());

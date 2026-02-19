@@ -2,7 +2,6 @@ package it.bitrule.trade.component;
 
 import lombok.NonNull;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import org.bson.Document;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.Nullable;
@@ -22,7 +21,7 @@ public record ChangedItemStack(
         @NonNull ChangeType changeType
 ) {
 
-    public @NonNull Document asDocument(int id) {
+    public @NonNull String output() {
         StringBuilder builder = new StringBuilder(this.playerName).append(" ");
         if (this.changeType == ChangeType.ADD) {
             builder.append("added ");
@@ -65,7 +64,7 @@ public record ChangedItemStack(
                 .append(differenceAmount)
                 .append("]");
 
-        return new Document("id", id).append("message", builder.toString());
+        return builder.toString();
     }
 
     public enum ChangeType {

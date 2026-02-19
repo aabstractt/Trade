@@ -4,8 +4,8 @@ import dev.triumphteam.gui.guis.Gui;
 import it.bitrule.trade.usecase.ShowMainMenuUseCase;
 import lombok.Data;
 import lombok.NonNull;
-import org.bson.Document;
 import org.bukkit.scheduler.BukkitRunnable;
+
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -75,9 +75,9 @@ public final class Transaction {
 
     private @Nullable BukkitRunnable bukkitRunnable = null;
     /**
-     * This is the list of logs that are associated with the transaction.
+     * This is the list of changed items that are associated with the transaction.
      */
-    private final @NonNull List<Document> logs = new LinkedList<>();
+    private final @NonNull List<ChangedItemStack> changedItemStacks = new LinkedList<>();
 
     /**
      * Returns the reader state of the player in the transaction.

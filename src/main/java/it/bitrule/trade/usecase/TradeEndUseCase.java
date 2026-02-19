@@ -1,13 +1,12 @@
 package it.bitrule.trade.usecase;
 
-import com.mongodb.client.MongoCollection;
 import it.bitrule.trade.MessageAssets;
 import it.bitrule.trade.Trade;
 import it.bitrule.trade.component.Transaction;
 import it.bitrule.trade.registry.RequestsRegistry;
 import it.bitrule.trade.registry.TransactionRegistry;
+import it.bitrule.trade.repository.MysqlRepository;
 import lombok.NonNull;
-import org.bson.Document;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -18,17 +17,17 @@ import java.util.logging.Logger;
 
 public final class TradeEndUseCase extends TradeUseCase {
 
-    private final @NonNull MongoCollection<Document> logsCollection;
+    private final @NonNull MysqlRepository mySqlRepository;
 
     public TradeEndUseCase(
-            @NonNull MongoCollection<Document> logsCollection,
-            @NonNull TransactionRegistry transactionRegistry,
-            @NonNull RequestsRegistry requestsRegistry,
-            @NonNull Logger logger
+            final @NonNull TransactionRegistry transactionRegistry,
+            final @NonNull RequestsRegistry requestsRegistry,
+            final @NonNull MysqlRepository mySqlRepository,
+            final @NonNull Logger logger
     ) {
         super(transactionRegistry, requestsRegistry, logger);
 
-        this.logsCollection = logsCollection;
+        this.mySqlRepository = mySqlRepository;
     }
 
     public void submit(@NonNull Player[] participants, @NonNull UUID transactionId) {
@@ -81,10 +80,10 @@ public final class TradeEndUseCase extends TradeUseCase {
 
         Bukkit.getScheduler().runTaskAsynchronously(
                 JavaPlugin.getPlugin(Trade.class),
-                () -> this.logsCollection.insertOne(new Document("_id", transactionId.toString())
-                        .append("sender_id", transaction.getSender().toString())
-                        .append("receptor_id", transaction.getReceptor().toString())
-                        .append("items_log", transaction.getLogs())
+                () -> this.mySqlRepository.insert(
+                        transaction.getSender(),
+                        transaction.getReceptor(),
+                        transaction.getChangedItemStacks()
                 )
         );
     }

@@ -128,9 +128,7 @@ abstract class SynchronizeUseCase extends TradeUseCase {
             }
         }
 
-        for (final ChangedItemStack changedItem : changedItems) {
-            transaction.getLogs().add(changedItem.asDocument(transaction.getLogs().size() + 1));
-        }
+        transaction.getChangedItemStacks().addAll(changedItems);
     }
 
     public static int slotToViewer(int slot) {
