@@ -113,7 +113,12 @@ public final class TradeManager {
         Bukkit.getCommandMap().register("trade", new TradeCommand());
 
         this.requestUseCase = new TradeRequestUseCase(transactionRegistry, requestsRegistry, plugin.getLogger());
-        this.acceptUseCase = new TradeAcceptUseCase(transactionRegistry, requestsRegistry, plugin.getLogger());
+        this.acceptUseCase = new TradeAcceptUseCase(
+                new ShowMainMenuUseCase(),
+                transactionRegistry,
+                requestsRegistry,
+                plugin.getLogger()
+        );
         this.denyUseCase = new TradeDenyUseCase(transactionRegistry, requestsRegistry, plugin.getLogger());
 
         this.readyUseCase = new TradeReadyUseCase(transactionRegistry, requestsRegistry, plugin.getLogger());
@@ -128,7 +133,7 @@ public final class TradeManager {
         this.cancelUseCase = new TradeCancelUseCase(transactionRegistry, requestsRegistry, plugin.getLogger());
 
         this.dragEventUseCase = new TradeDragEventUseCase(transactionRegistry, requestsRegistry, plugin.getLogger());
-        this.clickEventUseCase = new TradeClickEventUseCase(transactionRegistry, requestsRegistry, plugin.getLogger());
+        this.clickEventUseCase = new TradeClickEventUseCase(transactionRegistry, requestsRegistry, plugin, plugin.getLogger());
     }
 
     /**

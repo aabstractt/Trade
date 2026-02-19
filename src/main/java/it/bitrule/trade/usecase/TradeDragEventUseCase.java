@@ -11,6 +11,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.Arrays;
 import java.util.logging.Logger;
@@ -42,7 +43,7 @@ public final class TradeDragEventUseCase extends SynchronizeUseCase {
         for (int rawSlot : dragEvent.getRawSlots()) {
             Inventory inventory = dragEvent.getView().getInventory(rawSlot);
             if (inventory == null || inventory.getType().equals(InventoryType.PLAYER)) continue;
-            if (Arrays.stream(Trade.VIEWER_SLOT).anyMatch(slot -> slot == rawSlot)) continue;
+            if (Arrays.stream(ShowMainMenuUseCase.VIEWER_SLOT).anyMatch(slot -> slot == rawSlot)) continue;
 
             return true;
         }
@@ -53,14 +54,20 @@ public final class TradeDragEventUseCase extends SynchronizeUseCase {
         ItemStack[] oldContents = inventory.getContents();
 
         // Synchronize the inventories of the player and the transaction
+
+        final JavaPlugin owner = Trade.getPlugin(Trade.class);
         Bukkit.getScheduler().runTask(
-                Trade.getPlugin(Trade.class),
+                owner,
                 () -> {
                     // Synchronize the inventories of the player and the transaction
                     this.synchronize(player, transaction, oldContents, inventory);
-
-                    transaction.setClickedValue(player.getUniqueId(), false);
                 }
+        );
+
+        Bukkit.getScheduler().runTaskLater(
+                owner,
+                () -> transaction.setClickedValue(player.getUniqueId(), false),
+                2
         );
 
         return false;

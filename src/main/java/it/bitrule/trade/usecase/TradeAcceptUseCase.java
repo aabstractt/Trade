@@ -1,7 +1,6 @@
 package it.bitrule.trade.usecase;
 
 import it.bitrule.trade.MessageAssets;
-import it.bitrule.trade.Trade;
 import it.bitrule.trade.component.Transaction;
 import it.bitrule.trade.registry.RequestsRegistry;
 import it.bitrule.trade.registry.TransactionRegistry;
@@ -16,12 +15,17 @@ import java.util.logging.Logger;
 
 public final class TradeAcceptUseCase extends TradeUseCase {
 
+    private final @NonNull ShowMainMenuUseCase showMainMenuUseCase;
+
     public TradeAcceptUseCase(
-            @NonNull TransactionRegistry transactionRegistry,
-            @NonNull RequestsRegistry requestsRegistry,
-            @NonNull Logger logger
+            final @NonNull ShowMainMenuUseCase showMainMenuUseCase,
+            final @NonNull TransactionRegistry transactionRegistry,
+            final @NonNull RequestsRegistry requestsRegistry,
+            final @NonNull Logger logger
     ) {
         super(transactionRegistry, requestsRegistry, logger);
+
+        this.showMainMenuUseCase = showMainMenuUseCase;
     }
 
     /**
@@ -95,7 +99,7 @@ public final class TradeAcceptUseCase extends TradeUseCase {
         playSound.accept(receptor);
         playSound.accept(sender);
 
-        Trade.showGui(sender, transaction, receptor);
-        Trade.showGui(receptor, transaction, sender);
+        this.showMainMenuUseCase.execute(sender, receptor, transaction);
+        this.showMainMenuUseCase.execute(receptor, sender, transaction);
     }
 }

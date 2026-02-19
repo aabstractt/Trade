@@ -1,12 +1,16 @@
 package it.bitrule.trade.usecase;
 
+import dev.triumphteam.gui.builder.item.ItemBuilder;
+import dev.triumphteam.gui.components.util.ItemNbt;
 import dev.triumphteam.gui.guis.BaseGui;
-import it.bitrule.trade.Trade;
 import it.bitrule.trade.component.ChangedItemStack;
 import it.bitrule.trade.component.Transaction;
 import it.bitrule.trade.registry.RequestsRegistry;
 import it.bitrule.trade.registry.TransactionRegistry;
 import lombok.NonNull;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -23,9 +27,9 @@ import java.util.logging.Logger;
 abstract class SynchronizeUseCase extends TradeUseCase {
 
     SynchronizeUseCase(
-            @NonNull TransactionRegistry transactionRegistry,
-            @NonNull RequestsRegistry requestsRegistry,
-            @NonNull Logger logger
+            final @NonNull TransactionRegistry transactionRegistry,
+            final @NonNull RequestsRegistry requestsRegistry,
+            final @NonNull Logger logger
     ) {
         super(transactionRegistry, requestsRegistry, logger);
     }
@@ -64,11 +68,20 @@ abstract class SynchronizeUseCase extends TradeUseCase {
             return;
         }
 
-        for (int slot : Trade.VIEWER_SLOT) {
+        for (int slot : ShowMainMenuUseCase.VIEWER_SLOT) {
             ItemStack itemStack = from.getItem(slot);
             if (itemStack == null || itemStack.isEmpty()) itemStack = new ItemStack(Material.AIR);
 
-            recipientInventory.setItem(this.slotToViewer(slot), itemStack);
+            if (ItemNbt.getString(itemStack, TradeClickEventUseCase.NBT_KEY) != null) {
+                itemStack = ItemBuilder.from(Material.GRAY_DYE)
+                        .name(Component.text("No Offer", NamedTextColor.DARK_GRAY)
+                                .decoration(TextDecoration.ITALIC, false)
+                                .decoration(TextDecoration.BOLD, true)
+                        )
+                        .build();
+            }
+
+            recipientInventory.setItem(slotToViewer(slot), itemStack);
         }
 
         // This set will hold the items that were changed during the synchronization.
@@ -87,8 +100,13 @@ abstract class SynchronizeUseCase extends TradeUseCase {
 
             if (newItem == null && oldItem == null) continue;
 
-            // If oldItem is null, it means the item was added.
-            if (oldItem == null) {
+            final boolean newItemIsTrade = newItem != null && ItemNbt.getString(newItem, TradeClickEventUseCase.NBT_KEY) != null;
+            final boolean oldItemIsTrade = oldItem != null && ItemNbt.getString(oldItem, TradeClickEventUseCase.NBT_KEY) != null;
+
+            if (newItemIsTrade && oldItemIsTrade) continue;
+
+            // If oldItem is null or is a set as trade item, it means the item was added.
+            if (oldItem == null || oldItemIsTrade) {
                 changedItems.add(new ChangedItemStack(
                         i,
                         player.getName(),
@@ -96,7 +114,7 @@ abstract class SynchronizeUseCase extends TradeUseCase {
                         newItem,
                         ChangedItemStack.ChangeType.ADD
                 ));
-            } else if (newItem == null) { // If newItem is null, it means the item was removed.
+            } else if (newItem == null || newItemIsTrade) { // If newItem is null or is a set as trade item, it means the item was removed.
                 changedItems.add(new ChangedItemStack(
                         i,
                         player.getName(),
@@ -120,7 +138,7 @@ abstract class SynchronizeUseCase extends TradeUseCase {
         }
     }
 
-    private int slotToViewer(int slot) {
+    public static int slotToViewer(int slot) {
         return slot + 5;
     }
 }

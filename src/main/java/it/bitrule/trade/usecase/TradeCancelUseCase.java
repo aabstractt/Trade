@@ -1,8 +1,8 @@
 package it.bitrule.trade.usecase;
 
+import dev.triumphteam.gui.components.util.ItemNbt;
 import dev.triumphteam.gui.guis.BaseGui;
 import it.bitrule.trade.MessageAssets;
-import it.bitrule.trade.Trade;
 import it.bitrule.trade.component.Transaction;
 import it.bitrule.trade.registry.RequestsRegistry;
 import it.bitrule.trade.registry.TransactionRegistry;
@@ -108,9 +108,10 @@ public final class TradeCancelUseCase extends TradeUseCase {
     }
 
     public static void giveBackItems(final @NonNull Player player, final @NonNull Inventory inventory) {
-        for (final int slot : Trade.VIEWER_SLOT) {
+        for (final int slot : ShowMainMenuUseCase.VIEWER_SLOT) {
             ItemStack itemStack = inventory.getItem(slot);
             if (itemStack == null || itemStack.isEmpty()) continue;
+            if (ItemNbt.getString(itemStack, TradeClickEventUseCase.NBT_KEY) != null) continue;
 
             player.getInventory()
                     .addItem(itemStack)
